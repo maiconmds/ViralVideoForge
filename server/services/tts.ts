@@ -1,4 +1,3 @@
-import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -10,14 +9,11 @@ export interface TTSRequest {
 }
 
 export class TTSService {
-  private client: TextToSpeechClient;
+  private apiKey: string;
+  private baseUrl = 'https://texttospeech.googleapis.com/v1';
 
   constructor() {
-    // Initialize the client with credentials from environment or service account
-    this.client = new TextToSpeechClient({
-      keyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS,
-      projectId: process.env.GOOGLE_CLOUD_PROJECT_ID,
-    });
+    this.apiKey = process.env.GEMINI_API_KEY || '';
   }
 
   private getVoiceConfig(voiceType: string) {
@@ -55,9 +51,21 @@ export class TTSService {
         },
       };
 
-      const [response] = await this.client.synthesizeSpeech(ttsRequest);
+      const response = await fetch(`${this.baseUrl}/text:synthesize?key=${this.apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(ttsRequest),
+      });
+
+      if (!response.ok) {
+        throw new Error(`TTS API error: ${response.statusText}`);
+      }
+
+      const data = await response.json();
       
-      if (!response.audioContent) {
+      if (!data.audioContent) {
         throw new Error('No audio content received from TTS service');
       }
 
@@ -67,8 +75,9 @@ export class TTSService {
         fs.mkdirSync(dir, { recursive: true });
       }
 
-      // Write audio content to file
-      fs.writeFileSync(request.outputPath, response.audioContent, 'binary');
+      // Write audio content to file (base64 decode)
+      const audioBuffer = Buffer.from(data.audioContent, 'base64');
+      fs.writeFileSync(request.outputPath, audioBuffer);
       
       console.log(`Audio content written to file: ${request.outputPath}`);
       return request.outputPath;
