@@ -77,24 +77,53 @@ export class YouTubeService {
 
   async getChannelInfo(channelUrl: string): Promise<YouTubeChannel | null> {
     try {
-      const channelId = this.extractChannelId(channelUrl);
+      console.log('Getting channel info for:', channelUrl);
+      let channelId = this.extractChannelId(channelUrl);
+      console.log('Extracted channel ID:', channelId);
+      
       if (!channelId) {
-        // Try to get channel ID by handle/username
-        const searchResponse = await fetch(
-          `${this.baseUrl}/search?part=snippet&q=${encodeURIComponent(channelUrl)}&type=channel&maxResults=1&key=${this.apiKey}`
-        );
-        
-        if (!searchResponse.ok) {
-          throw new Error(`YouTube API error: ${searchResponse.statusText}`);
-        }
+        // Extract handle from @username format
+        const handleMatch = channelUrl.match(/youtube\.com\/@([a-zA-Z0-9_-]+)/);
+        if (handleMatch) {
+          const handle = handleMatch[1];
+          console.log('Extracted handle:', handle);
+          
+          // Try to get channel ID by searching for the handle
+          const searchResponse = await fetch(
+            `${this.baseUrl}/search?part=snippet&q=${encodeURIComponent(handle)}&type=channel&maxResults=5&key=${this.apiKey}`
+          );
+          
+          if (!searchResponse.ok) {
+            throw new Error(`YouTube API error: ${searchResponse.statusText}`);
+          }
 
-        const searchData = await searchResponse.json();
-        if (!searchData.items || searchData.items.length === 0) {
-          return null;
-        }
+          const searchData = await searchResponse.json();
+          console.log('Search results:', JSON.stringify(searchData, null, 2));
+          
+          if (!searchData.items || searchData.items.length === 0) {
+            return null;
+          }
 
-        const foundChannelId = searchData.items[0].id.channelId;
-        return this.getChannelById(foundChannelId);
+          // Find the exact match by checking custom URL or title
+          for (const item of searchData.items) {
+            if (item.snippet.title.toLowerCase().includes(handle.toLowerCase()) || 
+                item.snippet.customUrl === `@${handle}`) {
+              channelId = item.id.channelId;
+              break;
+            }
+          }
+          
+          if (!channelId && searchData.items.length > 0) {
+            channelId = searchData.items[0].id.channelId;
+          }
+          
+          console.log('Final channel ID:', channelId);
+        }
+      }
+
+      if (!channelId) {
+        console.log('No channel ID found');
+        return null;
       }
 
       return this.getChannelById(channelId);
@@ -238,6 +267,83 @@ export class YouTubeService {
 
     const score = Math.min(100, viewsWeight + engagementWeight + recencyWeight);
     return Math.round(score);
+  }
+
+  async getChannelInfoById(channelId: string): Promise<YouTubeChannel | null> {
+    return this.getChannelById(channelId);
+  }
+
+  async getViralVideosByChannelId(channelId: string): Promise<YouTubeVideo[]> {
+    const videos = await this.getChannelVideosByChannelId(channelId);
+    const channelInfo = await this.getChannelById(channelId);
+
+    // Calculate viral scores and sort by score
+    const scoredVideos = videos.map(video => ({
+      ...video,
+      viralScore: this.calculateViralScore(video, channelInfo || undefined)
+    }));
+
+    return scoredVideos
+      .sort((a, b) => b.viralScore - a.viralScore)
+      .slice(0, 15); // Return top 15 viral videos
+  }
+
+  async getChannelVideosByChannelId(channelId: string, maxResults: number = 50): Promise<YouTubeVideo[]> {
+    try {
+      // Get channel uploads playlist
+      const channelResponse = await fetch(
+        `${this.baseUrl}/channels?part=contentDetails&id=${channelId}&key=${this.apiKey}`
+      );
+
+      if (!channelResponse.ok) {
+        throw new Error(`YouTube API error: ${channelResponse.statusText}`);
+      }
+
+      const channelData = await channelResponse.json();
+      if (!channelData.items || channelData.items.length === 0) {
+        throw new Error('Channel not found');
+      }
+
+      const uploadsPlaylistId = channelData.items[0].contentDetails.relatedPlaylists.uploads;
+
+      // Get videos from uploads playlist
+      const videosResponse = await fetch(
+        `${this.baseUrl}/playlistItems?part=snippet&playlistId=${uploadsPlaylistId}&maxResults=${maxResults}&key=${this.apiKey}`
+      );
+
+      if (!videosResponse.ok) {
+        throw new Error(`YouTube API error: ${videosResponse.statusText}`);
+      }
+
+      const videosData = await videosResponse.json();
+      const videoIds = videosData.items.map((item: any) => item.snippet.resourceId.videoId);
+
+      // Get detailed video information
+      const detailsResponse = await fetch(
+        `${this.baseUrl}/videos?part=snippet,statistics,contentDetails&id=${videoIds.join(',')}&key=${this.apiKey}`
+      );
+
+      if (!detailsResponse.ok) {
+        throw new Error(`YouTube API error: ${detailsResponse.statusText}`);
+      }
+
+      const detailsData = await detailsResponse.json();
+
+      return detailsData.items.map((video: any) => ({
+        id: video.id,
+        title: video.snippet.title,
+        description: video.snippet.description,
+        thumbnail: video.snippet.thumbnails.high?.url || video.snippet.thumbnails.default.url,
+        publishedAt: video.snippet.publishedAt,
+        duration: this.parseDuration(video.contentDetails.duration).toString(),
+        viewCount: parseInt(video.statistics.viewCount || '0'),
+        likeCount: parseInt(video.statistics.likeCount || '0'),
+        commentCount: parseInt(video.statistics.commentCount || '0')
+      }));
+    } catch (error) {
+      console.error('Error fetching channel videos by ID:', error);
+      throw error;
+    }
   }
 
   async getViralVideos(channelUrl: string): Promise<YouTubeVideo[]> {
