@@ -102,11 +102,16 @@ export default function DirectContentInput({ onComplete }: DirectContentInputPro
   };
 
   const durations = [
-    { value: 15, label: "15 segundos" },
-    { value: 30, label: "30 segundos" },
-    { value: 60, label: "1 minuto" },
-    { value: 120, label: "2 minutos" },
-    { value: 300, label: "5 minutos" }
+    { value: 30, label: "0:30" },
+    { value: 62, label: "1:02" },
+    { value: 300, label: "5m" },
+    { value: 600, label: "10m" },
+    { value: 1200, label: "20m" },
+    { value: 1800, label: "30m" },
+    { value: 2400, label: "40m" },
+    { value: 3600, label: "1h" },
+    { value: 4800, label: "1:20" },
+    { value: 7200, label: "2h" }
   ];
 
   return (

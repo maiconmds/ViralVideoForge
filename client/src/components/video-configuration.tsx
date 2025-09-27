@@ -14,7 +14,7 @@ interface VideoConfigurationProps {
 }
 
 export default function VideoConfiguration({ projectId, projectData, onComplete }: VideoConfigurationProps) {
-  const [selectedDuration, setSelectedDuration] = useState(20);
+  const [selectedDuration, setSelectedDuration] = useState(300);
   const [selectedTitle, setSelectedTitle] = useState<any>(null);
   const [generatedTitles, setGeneratedTitles] = useState<any[]>([]);
   
@@ -76,12 +76,16 @@ export default function VideoConfiguration({ projectId, projectData, onComplete 
   });
 
   const durations = [
-    { value: 1, label: "1 min" },
-    { value: 10, label: "10 min" },
-    { value: 20, label: "20 min" },
-    { value: 30, label: "30 min" },
-    { value: 70, label: "1h 10m" },
-    { value: 80, label: "1h 20m" }
+    { value: 30, label: "0:30" },
+    { value: 62, label: "1:02" },
+    { value: 300, label: "5m" },
+    { value: 600, label: "10m" },
+    { value: 1200, label: "20m" },
+    { value: 1800, label: "30m" },
+    { value: 2400, label: "40m" },
+    { value: 3600, label: "1h" },
+    { value: 4800, label: "1:20" },
+    { value: 7200, label: "2h" }
   ];
 
   const defaultTitles = [
