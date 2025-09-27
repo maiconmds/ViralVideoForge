@@ -113,6 +113,7 @@ export class MemStorage implements IStorage {
       duration: analysisData.duration || null,
       projectId: analysisData.projectId || null,
       description: analysisData.description || null,
+      thumbnail: analysisData.thumbnail || null,
     };
     this.videoAnalyses.set(id, analysis);
     return analysis;
