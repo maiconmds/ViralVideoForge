@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import WorkflowProgress from "@/components/workflow-progress";
+import WorkflowSelection from "@/components/workflow-selection";
+import DirectContentInput from "@/components/direct-content-input";
 import ChannelInput from "@/components/channel-input";
 import AnalysisResults from "@/components/analysis-results";
 import ManualVideoInput from "@/components/manual-video-input";
@@ -9,19 +12,49 @@ import FinalExport from "@/components/final-export";
 import { Settings, User } from "lucide-react";
 
 export default function Home() {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [workflowType, setWorkflowType] = useState<"channel" | "direct" | null>(null);
+  const [currentStep, setCurrentStep] = useState(0); // 0 = workflow selection
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectData, setProjectData] = useState<any>({});
 
-  const steps = [
+  const channelSteps = [
     "Canal", "Análise", "Vídeos", "Config", "Geração", "Vídeo", "Export"
   ];
+
+  const directSteps = [
+    "Entrada", "Config", "Geração", "Vídeo", "Export"
+  ];
+
+  const steps = workflowType === "channel" ? channelSteps : directSteps;
+
+  const handleWorkflowSelect = (workflow: "channel" | "direct") => {
+    setWorkflowType(workflow);
+    setCurrentStep(1);
+  };
 
   const handleStepComplete = (step: number, data?: any) => {
     if (data) {
       setProjectData((prev: any) => ({ ...prev, ...data }));
     }
-    setCurrentStep(step + 1);
+    
+    // Handle step mapping for direct workflow
+    if (workflowType === "direct") {
+      if (step === 1) {
+        // Skip to configuration step for direct workflow
+        setCurrentStep(4);
+      } else {
+        setCurrentStep(step + 1);
+      }
+    } else {
+      setCurrentStep(step + 1);
+    }
+  };
+
+  const handleBackToSelection = () => {
+    setWorkflowType(null);
+    setCurrentStep(0);
+    setProjectId(null);
+    setProjectData({});
   };
 
   return (
@@ -38,9 +71,11 @@ export default function Home() {
             <h1 className="text-xl font-bold text-white">ViraGen</h1>
           </div>
           <div className="flex items-center space-x-4">
-            <button className="p-2 hover:bg-surfaceLight rounded-lg transition-colors">
-              <Settings className="w-5 h-5 text-gray-400" />
-            </button>
+            <Link href="/configuracao">
+              <button className="p-2 hover:bg-surfaceLight rounded-lg transition-colors">
+                <Settings className="w-5 h-5 text-gray-400" />
+              </button>
+            </Link>
             <button className="p-2 hover:bg-surfaceLight rounded-lg transition-colors">
               <User className="w-5 h-5 text-gray-400" />
             </button>
@@ -51,11 +86,37 @@ export default function Home() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
         
-        {/* Workflow Progress */}
-        <WorkflowProgress currentStep={currentStep} steps={steps} />
+        {/* Workflow Selection */}
+        {currentStep === 0 && (
+          <WorkflowSelection onSelectWorkflow={handleWorkflowSelect} />
+        )}
 
-        {/* Step Components */}
-        {currentStep === 1 && (
+        {/* Workflow Progress - only show when workflow is selected */}
+        {currentStep > 0 && workflowType && (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <button 
+                onClick={handleBackToSelection}
+                className="text-sm text-gray-400 hover:text-white transition-colors"
+                data-testid="button-back-to-selection"
+              >
+                ← Voltar para seleção
+              </button>
+              <div className="text-sm text-gray-400">
+                Fluxo: {workflowType === "channel" ? "Análise de Canal" : "Entrada Direta"}
+              </div>
+            </div>
+            <WorkflowProgress currentStep={currentStep} steps={steps} />
+          </>
+        )}
+
+        {/* Direct Content Input - Step 1 */}
+        {currentStep === 1 && workflowType === "direct" && (
+          <DirectContentInput onComplete={(data) => handleStepComplete(1, data)} />
+        )}
+
+        {/* Channel Analysis - Step 1 */}
+        {currentStep === 1 && workflowType === "channel" && (
           <ChannelInput 
             onComplete={(data) => {
               setProjectId(data.projectId);
@@ -64,7 +125,7 @@ export default function Home() {
           />
         )}
 
-        {currentStep === 2 && projectId && (
+        {currentStep === 2 && projectId && workflowType === "channel" && (
           <AnalysisResults 
             projectId={projectId}
             projectData={projectData}
@@ -72,7 +133,7 @@ export default function Home() {
           />
         )}
 
-        {currentStep === 3 && projectId && (
+        {currentStep === 3 && projectId && workflowType === "channel" && (
           <ManualVideoInput 
             projectId={projectId}
             onComplete={(data) => handleStepComplete(3, data)} 

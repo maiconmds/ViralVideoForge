@@ -73,7 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error("Channel analysis error:", error);
-      res.status(500).json({ error: "Failed to analyze channel", details: error.message });
+      res.status(500).json({ error: "Failed to analyze channel", details: error instanceof Error ? error.message : String(error) });
     }
   });
 
@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate script and images
+  // Generate script with integrated visuals
   app.post("/api/generate-content", async (req, res) => {
     try {
       const { projectId, selectedTitle, duration } = req.body;
@@ -178,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const videoAnalyses = await storage.getVideoAnalysesByProjectId(projectId);
       const viralPatterns = videoAnalyses.map(v => v.analysisData).filter(Boolean);
 
-      // Generate script
+      // Generate script with integrated visuals
       const scriptSegments = await generateScript(selectedTitle, duration, viralPatterns as any[]);
 
       // Store script
@@ -190,57 +190,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isSelected: true
       });
 
-      // Generate images for each segment
-      const imagePromises = scriptSegments.map(async (segment, index) => {
-        const imagePath = path.join(process.cwd(), 'temp', `image_${projectId}_${index}.png`);
-        
-        try {
-          await generateImage(segment.imagePrompt, imagePath);
-          
-          // Store image reference
-          await storage.createGeneratedContent({
-            projectId,
-            type: "image",
-            content: { 
-              segment: segment.title,
-              prompt: segment.imagePrompt,
-              timing: { start: segment.startTime, end: segment.endTime }
-            },
-            filePath: imagePath,
-            isSelected: true
-          });
-
-          return {
-            segmentIndex: index,
-            imagePath,
-            success: true
-          };
-        } catch (error) {
-          console.error(`Error generating image for segment ${index}:`, error);
-          return {
-            segmentIndex: index,
-            imagePath: null,
-            success: false,
-            error: error instanceof Error ? error.message : String(error)
-          };
-        }
-      });
-
-      // Wait for image generation to complete
-      const imageResults = await Promise.all(imagePromises);
-
       // Update project status
       await storage.updateProject(projectId, {
         status: "content_generated",
         currentStep: 4,
-        generatedContent: { scriptSegments, imageResults }
+        generatedContent: { scriptSegments }
       });
 
       res.json({
         scriptSegments,
-        imageResults,
-        generatedImages: imageResults.filter(r => r.success).length,
-        totalImages: imageResults.length
+        message: "Script gerado com sucesso! As imágenes estão integradas diretamente no script usando tags [VISUAL]."
       });
 
     } catch (error) {

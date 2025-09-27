@@ -9,29 +9,28 @@ export interface TTSRequest {
 }
 
 export class TTSService {
-  private apiKey: string;
-  private baseUrl = 'https://texttospeech.googleapis.com/v1';
+  private coquiApiKey: string;
+  private baseUrl = 'https://app.coqui.ai/api/v2';
 
   constructor() {
-    this.apiKey = process.env.GEMINI_API_KEY || '';
+    // Coqui AI requires a separate API key
+    this.coquiApiKey = process.env.COQUI_API_KEY || '';
   }
 
   private getVoiceConfig(voiceType: string) {
+    // Coqui AI voice IDs - these will need to be updated with actual voice IDs from your Coqui account
     const configs = {
       male_young: {
-        languageCode: 'pt-BR',
-        name: 'pt-BR-Wavenet-B',
-        ssmlGender: 'MALE' as const
+        voice_id: 'coqui-male-young-pt',
+        language: 'pt'
       },
       female_adult: {
-        languageCode: 'pt-BR', 
-        name: 'pt-BR-Wavenet-A',
-        ssmlGender: 'FEMALE' as const
+        voice_id: 'coqui-female-adult-pt',
+        language: 'pt'
       },
       male_adult: {
-        languageCode: 'pt-BR',
-        name: 'pt-BR-Wavenet-C', 
-        ssmlGender: 'MALE' as const
+        voice_id: 'coqui-male-adult-pt', 
+        language: 'pt'
       }
     };
 
@@ -40,33 +39,33 @@ export class TTSService {
 
   async generateAudio(request: TTSRequest): Promise<string> {
     try {
+      // Check if Coqui API key is available
+      if (!this.coquiApiKey) {
+        throw new Error('Coqui API key not configured. Please add COQUI_API_KEY to environment variables.');
+      }
+
       const voiceConfig = this.getVoiceConfig(request.voiceType || 'male_young');
       
+      // Coqui AI TTS request format
       const ttsRequest = {
-        input: { text: request.text },
-        voice: voiceConfig,
-        audioConfig: {
-          audioEncoding: 'MP3' as const,
-          speakingRate: request.speed || 1.0,
-        },
+        text: request.text,
+        voice_id: voiceConfig.voice_id,
+        language: voiceConfig.language,
+        speed: request.speed || 1.0,
+        format: 'mp3'
       };
 
-      const response = await fetch(`${this.baseUrl}/text:synthesize?key=${this.apiKey}`, {
+      const response = await fetch(`${this.baseUrl}/tts`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.coquiApiKey}`
         },
         body: JSON.stringify(ttsRequest),
       });
 
       if (!response.ok) {
-        throw new Error(`TTS API error: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      
-      if (!data.audioContent) {
-        throw new Error('No audio content received from TTS service');
+        throw new Error(`Coqui TTS API error: ${response.status} ${response.statusText}`);
       }
 
       // Ensure directory exists
@@ -75,9 +74,9 @@ export class TTSService {
         fs.mkdirSync(dir, { recursive: true });
       }
 
-      // Write audio content to file (base64 decode)
-      const audioBuffer = Buffer.from(data.audioContent, 'base64');
-      fs.writeFileSync(request.outputPath, audioBuffer);
+      // Write audio stream directly to file
+      const audioBuffer = await response.arrayBuffer();
+      fs.writeFileSync(request.outputPath, Buffer.from(audioBuffer));
       
       console.log(`Audio content written to file: ${request.outputPath}`);
       return request.outputPath;

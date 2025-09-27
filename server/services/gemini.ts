@@ -137,19 +137,29 @@ export async function generateTitles(viralPatterns: VideoAnalysisResult[], topic
 
 export async function generateScript(title: string, duration: number, viralPatterns: VideoAnalysisResult[]): Promise<ScriptSegment[]> {
   try {
-    const systemPrompt = `You are a viral video script writer. 
-    Create a compelling script based on the title, duration, and viral patterns provided.
-    Break the script into segments with timing and image prompts for each segment.
+    const systemPrompt = `You are a viral YouTube video script writer with integrated visual design.
+    Create an engaging script in Portuguese for a YouTube video that includes both narration and embedded visual descriptions.
+    
+    Follow these guidelines:
+    - Create segments with specific timing for video editing
+    - Include detailed visual descriptions WITHIN the script content using [VISUAL: description] tags
+    - Write in an engaging, viral-worthy style in Portuguese
+    - Structure content to maintain viewer attention
+    - Use hooks, cliffhangers, and compelling storytelling
+    - Keep segments between 10-20 seconds each
+    - Integrate visual cues naturally into the narration
+    
+    Example format:
+    "Imagine se um viajante do tempo voltasse para dar a Beethoven suas próprias músicas. [VISUAL: Uma figura sombria em um moletom moderno entregando uma partitura futurística brilhante para um jovem Ludwig van Beethoven em um quarto do século 18 iluminado por velas.] Pense nisso..."
     
     Respond with JSON in this format:
     {
       "segments": [
         {
           "title": "segment title",
-          "content": "script content for this segment",
+          "content": "script content with embedded [VISUAL: description] tags in Portuguese",
           "startTime": "0:00",
-          "endTime": "1:30",
-          "imagePrompt": "detailed prompt for generating an image for this segment"
+          "endTime": "1:30"
         }
       ]
     }`;
@@ -170,10 +180,9 @@ export async function generateScript(title: string, duration: number, viralPatte
                   title: { type: "string" },
                   content: { type: "string" },
                   startTime: { type: "string" },
-                  endTime: { type: "string" },
-                  imagePrompt: { type: "string" }
+                  endTime: { type: "string" }
                 },
-                required: ["title", "content", "startTime", "endTime", "imagePrompt"]
+                required: ["title", "content", "startTime", "endTime"]
               }
             }
           },
