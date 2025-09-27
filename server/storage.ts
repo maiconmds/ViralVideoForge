@@ -29,12 +29,18 @@ export class MemStorage implements IStorage {
   private projects: Map<string, Project>;
   private videoAnalyses: Map<string, VideoAnalysis>;
   private generatedContents: Map<string, GeneratedContent>;
+  public apiKeys: any;
 
   constructor() {
     this.users = new Map();
     this.projects = new Map();
     this.videoAnalyses = new Map();
     this.generatedContents = new Map();
+    this.apiKeys = {
+      googleStudio: "",
+      youtube: "",
+      openRouter: ""
+    };
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -106,6 +112,7 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       duration: analysisData.duration || null,
       projectId: analysisData.projectId || null,
+      description: analysisData.description || null,
     };
     this.videoAnalyses.set(id, analysis);
     return analysis;
@@ -134,6 +141,8 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       content: contentData.content || null,
       projectId: contentData.projectId || null,
+      filePath: contentData.filePath || null,
+      isSelected: contentData.isSelected || null,
     };
     this.generatedContents.set(id, content);
     return content;

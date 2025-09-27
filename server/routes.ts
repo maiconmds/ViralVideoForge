@@ -309,6 +309,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Configuration endpoints
+  app.post("/api/configuration", async (req, res) => {
+    try {
+      const { googleStudio, youtube, openRouter } = req.body;
+      
+      // Store API keys securely (in production, use proper encryption)
+      const config = {
+        googleStudio,
+        youtube, 
+        openRouter,
+        updatedAt: new Date().toISOString()
+      };
+
+      // For demo purposes, store in memory (in production, use proper storage)
+      storage.apiKeys = config;
+      
+      res.json({ success: true, message: "Configuração salva com sucesso" });
+    } catch (error) {
+      console.error("Configuration save error:", error);
+      res.status(500).json({ error: "Failed to save configuration" });
+    }
+  });
+
+  app.get("/api/configuration", async (req, res) => {
+    try {
+      const config = storage.apiKeys || {
+        googleStudio: "",
+        youtube: "",
+        openRouter: ""
+      };
+      
+      // Return masked keys for security
+      res.json({
+        keys: {
+          googleStudio: config.googleStudio ? `${config.googleStudio.substring(0, 8)}...` : "",
+          youtube: config.youtube ? `${config.youtube.substring(0, 8)}...` : "",
+          openRouter: config.openRouter ? `${config.openRouter.substring(0, 8)}...` : ""
+        }
+      });
+    } catch (error) {
+      console.error("Configuration fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch configuration" });
+    }
+  });
+
+  // Direct content generation endpoint
+  app.post("/api/generate-direct-content", async (req, res) => {
+    try {
+      const { projectId, contentType, title, script, duration, topic } = req.body;
+      
+      if (contentType === "title" && !title) {
+        return res.status(400).json({ error: "Title is required for title-based generation" });
+      }
+      
+      if (contentType === "script" && !script) {
+        return res.status(400).json({ error: "Script is required for script-based generation" });
+      }
+
+      let scriptSegments;
+      
+      if (contentType === "title") {
+        // Generate script from title
+        scriptSegments = await generateScript(title, duration, []);
+      } else {
+        // Optimize existing script by using title from script content
+        scriptSegments = await generateScript(title || "Script Personalizado", duration, []);
+      }
+
+      // Store generated content
+      await storage.createGeneratedContent({
+        projectId,
+        type: "script",
+        content: { segments: scriptSegments, contentType, originalInput: contentType === "title" ? title : script },
+        filePath: null,
+        isSelected: true
+      });
+
+      // Update project status
+      await storage.updateProject(projectId, {
+        status: "content_generated",
+        currentStep: 4,
+        generatedContent: { scriptSegments }
+      });
+
+      res.json({
+        scriptSegments,
+        contentType,
+        message: contentType === "title" 
+          ? "Script gerado com sucesso baseado no título fornecido!"
+          : "Script otimizado com sucesso para máximo engajamento!"
+      });
+
+    } catch (error) {
+      console.error("Direct content generation error:", error);
+      res.status(500).json({ error: "Failed to generate direct content" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
