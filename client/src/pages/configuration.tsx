@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Key, Save, Check, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { Key, Save, Check, AlertCircle, Eye, EyeOff, ArrowLeft, Home } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -29,6 +30,8 @@ export default function Configuration() {
     },
     onSuccess: () => {
       setSaved(true);
+      // Save to localStorage for persistence
+      localStorage.setItem('viragen_api_keys', JSON.stringify(apiKeys));
       toast({
         title: "Configuração salva!",
         description: "As chaves de API foram salvas com sucesso",
@@ -55,6 +58,16 @@ export default function Configuration() {
   });
 
   useEffect(() => {
+    // First try to load from localStorage
+    const savedKeys = localStorage.getItem('viragen_api_keys');
+    if (savedKeys) {
+      try {
+        setApiKeys(JSON.parse(savedKeys));
+      } catch (error) {
+        console.error('Error parsing saved keys:', error);
+      }
+    }
+    // Then try to load from server (this will be masked for security)
     loadKeysMutation.mutate();
   }, []);
 
@@ -85,6 +98,11 @@ export default function Configuration() {
       <header className="bg-surface border-b border-surfaceLight px-4 py-3 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
+            <Link href="/">
+              <button className="w-10 h-10 bg-surfaceLight hover:bg-gray-600 rounded-lg flex items-center justify-center transition-colors">
+                <ArrowLeft className="w-5 h-5 text-gray-300" />
+              </button>
+            </Link>
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
               <Key className="w-6 h-6 text-white" />
             </div>
@@ -197,7 +215,7 @@ export default function Configuration() {
             </div>
 
             {/* Save Button */}
-            <div className="pt-6 border-t border-surfaceLight">
+            <div className="pt-6 border-t border-surfaceLight space-y-4">
               <Button
                 onClick={handleSaveKeys}
                 disabled={saveKeysMutation.isPending}
@@ -221,6 +239,17 @@ export default function Configuration() {
                   </>
                 )}
               </Button>
+              
+              <Link href="/">
+                <Button
+                  variant="outline"
+                  className="w-full border-surfaceLight text-gray-300 hover:bg-surfaceLight"
+                  data-testid="button-back-home"
+                >
+                  <Home className="mr-2 w-4 h-4" />
+                  <span>Voltar ao Início</span>
+                </Button>
+              </Link>
             </div>
 
             {/* Info Card */}
