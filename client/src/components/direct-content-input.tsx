@@ -22,6 +22,8 @@ export default function DirectContentInput({ onComplete }: DirectContentInputPro
     duration: 30,
     topic: ""
   });
+  const [generatedScript, setGeneratedScript] = useState<any>(null);
+  const [showScript, setShowScript] = useState(false);
   
   const { toast } = useToast();
 
@@ -38,15 +40,11 @@ export default function DirectContentInput({ onComplete }: DirectContentInputPro
       return response.json();
     },
     onSuccess: (data) => {
+      setGeneratedScript(data);
+      setShowScript(true);
       toast({
         title: "Conteúdo gerado com sucesso!",
-        description: `${contentType === "title" ? "Script criado" : "Conteúdo otimizado"} com IA`,
-      });
-      onComplete({
-        projectId: createProjectMutation.data?.id,
-        generatedContent: data,
-        contentType,
-        directInput: true
+        description: `${contentType === "title" ? "Script criado" : "Conteúdo otimizado"} com IA - Revise abaixo`,
       });
     },
     onError: (error: any) => {
@@ -98,6 +96,17 @@ export default function DirectContentInput({ onComplete }: DirectContentInputPro
       });
     } catch (error) {
       console.error("Error:", error);
+    }
+  };
+
+  const handleProceed = () => {
+    if (generatedScript && createProjectMutation.data?.id) {
+      onComplete({
+        projectId: createProjectMutation.data.id,
+        generatedContent: generatedScript,
+        contentType,
+        directInput: true
+      });
     }
   };
 
@@ -243,6 +252,53 @@ export default function DirectContentInput({ onComplete }: DirectContentInputPro
               </>
             )}
           </Button>
+
+          {/* Generated Script Preview */}
+          {showScript && generatedScript && (
+            <Card className="bg-surfaceLight border-gray-600 mt-6">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <FileText className="w-5 h-5 text-green-400" />
+                  <span>Roteiro Gerado</span>
+                </CardTitle>
+                <p className="text-sm text-gray-400">
+                  Revise o roteiro criado pela IA e prossiga quando estiver satisfeito
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {generatedScript.scriptSegments?.map((segment: any, index: number) => (
+                  <div key={index} className="bg-surface border border-surfaceLight rounded-lg p-4">
+                    <div className="flex justify-between items-center mb-2">
+                      <h4 className="font-medium text-white">{segment.title}</h4>
+                      <span className="text-xs text-gray-400">{segment.startTime} - {segment.endTime}</span>
+                    </div>
+                    <p className="text-gray-300 text-sm leading-relaxed">{segment.content}</p>
+                  </div>
+                ))}
+                
+                <div className="flex space-x-3 pt-4 border-t border-surfaceLight">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowScript(false);
+                      setGeneratedScript(null);
+                    }}
+                    className="border-gray-600 text-gray-300 hover:bg-surfaceLight"
+                  >
+                    Gerar Novamente
+                  </Button>
+                  <Button
+                    onClick={handleProceed}
+                    className="bg-primary hover:bg-primary/90 text-white flex-1"
+                    data-testid="button-proceed-script"
+                  >
+                    <Play className="mr-2 w-4 h-4" />
+                    Prosseguir com Este Roteiro
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Info Card */}
           <Card className="bg-primary/10 border-primary/20">
