@@ -1,0 +1,861 @@
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViraGen - Gerador de Vídeos Virais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#FF5722',
+                        success: '#4CAF50',
+                        warning: '#FF9800',
+                        dark: '#121212',
+                        surface: '#1E1E1E',
+                        surfaceLight: '#2D2D2D'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            },
+            darkMode: 'class'
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-dark text-white font-sans">
+    <!-- @COMPONENT: AppHeader -->
+    <header class="bg-surface border-b border-surfaceLight px-4 py-3 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fas fa-video text-white text-lg"></i>
+                </div>
+                <h1 class="text-xl font-bold text-white">ViraGen</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="p-2 hover:bg-surfaceLight rounded-lg transition-colors">
+                    <i class="fas fa-cog text-gray-400"></i>
+                </button>
+                <button class="p-2 hover:bg-surfaceLight rounded-lg transition-colors">
+                    <i class="fas fa-user text-gray-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        
+        <!-- @COMPONENT: WorkflowProgress -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold">Criar Vídeo Viral</h2>
+                <span class="text-sm text-gray-400">Etapa 1 de 7</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="flex items-center space-x-2">
+                <div class="flex-1 bg-surfaceLight rounded-full h-2">
+                    <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 14%;"></div>
+                </div>
+                <span class="text-xs text-gray-400 whitespace-nowrap">14%</span>
+            </div>
+            <!-- Steps -->
+            <div class="flex justify-between mt-4 text-xs">
+                <span class="text-primary font-medium">Canal</span>
+                <span class="text-gray-500">Análise</span>
+                <span class="text-gray-500">Vídeos</span>
+                <span class="text-gray-500">Config</span>
+                <span class="text-gray-500">Geração</span>
+                <span class="text-gray-500">Vídeo</span>
+                <span class="text-gray-500">Export</span>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: WorkflowProgress -->
+
+        <!-- @COMPONENT: ChannelInput [current step] -->
+        <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Input Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="fab fa-youtube text-primary text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Analisar Canal do YouTube</h3>
+                            <p class="text-gray-400 text-sm">Cole o link do canal para analisar os vídeos mais virais</p>
+                        </div>
+                    </div>
+
+                    <!-- URL Input -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium text-gray-300">
+                            Link do Canal
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="url" 
+                                placeholder="https://www.youtube.com/@nomedocanal" 
+                                class="w-full bg-surfaceLight border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                data-bind="channelUrl"
+                            >
+                            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-primary hover:text-blue-400 transition-colors">
+                                <i class="fas fa-paste"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Analysis Button -->
+                        <button class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-search"></i>
+                            <span>Analisar Canal</span>
+                        </button>
+                    </div>
+
+                    <!-- API Information -->
+                    <div class="mt-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-info-circle text-blue-400 mt-1"></i>
+                            <div>
+                                <h4 class="font-medium text-blue-300 mb-1">Como funciona?</h4>
+                                <p class="text-sm text-blue-200">
+                                    Utilizamos a API do YouTube Data v3 para coletar informações dos vídeos e a API do Google Gemini para analisar o conteúdo.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview/Help Section -->
+            <div class="space-y-6">
+                <!-- Quick Tips -->
+                <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                    <h4 class="font-semibold mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-warning mr-2"></i>
+                        Dicas Rápidas
+                    </h4>
+                    <ul class="space-y-3 text-sm text-gray-300">
+                        <li class="flex items-start space-x-2">
+                            <i class="fas fa-check text-success mt-1 text-xs"></i>
+                            <span>Use canais com pelo menos 10 vídeos para melhor análise</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fas fa-check text-success mt-1 text-xs"></i>
+                            <span>O sistema analisará os últimos 50 vídeos publicados</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fas fa-check text-success mt-1 text-xs"></i>
+                            <span>Canais em português terão melhor precisão</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Example Channels -->
+                <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                    <h4 class="font-semibold mb-4">Canais Exemplo</h4>
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg transition-colors text-sm group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-300">@PodcastFlow</span>
+                                <i class="fas fa-copy text-gray-500 group-hover:text-primary"></i>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">Canal de Podcast</div>
+                        </button>
+                        <button class="w-full text-left p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg transition-colors text-sm group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-300">@TechReview</span>
+                                <i class="fas fa-copy text-gray-500 group-hover:text-primary"></i>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">Reviews de Tecnologia</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ChannelInput -->
+
+        <!-- @COMPONENT: AnalysisResults [hidden initially, shown after analysis] -->
+        <div class="mt-8 hidden" id="analysisResults">
+            <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Vídeos Mais Virais Encontrados</h3>
+                    <span class="px-3 py-1 bg-success/20 text-success text-sm rounded-full">15 vídeos analisados</span>
+                </div>
+
+                <!-- Viral Videos Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <!-- @MAP: viralVideos.map(video => ( -->
+                    <div class="bg-surfaceLight rounded-lg p-4 hover:bg-gray-600 transition-colors">
+                        <!-- A thumbnail image of a trending YouTube video about productivity tips -->
+                        <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Video thumbnail" class="w-full h-32 object-cover rounded-lg mb-3">
+                        <h4 class="font-medium text-sm mb-2 line-clamp-2">10 Dicas de Produtividade que Mudaram Minha Vida</h4>
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span class="flex items-center"><i class="fas fa-eye mr-1"></i>2.1M views</span>
+                            <span class="flex items-center"><i class="fas fa-thumbs-up mr-1"></i>95k</span>
+                            <span class="flex items-center"><i class="fas fa-calendar mr-1"></i>3 dias</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-primary/20 text-primary text-xs rounded">Viral Score: 95%</span>
+                        </div>
+                    </div>
+                    <div class="bg-surfaceLight rounded-lg p-4 hover:bg-gray-600 transition-colors">
+                        <!-- A close-up image of someone writing in a journal with coffee nearby -->
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Video thumbnail" class="w-full h-32 object-cover rounded-lg mb-3">
+                        <h4 class="font-medium text-sm mb-2 line-clamp-2">Como Transformar Sua Rotina Matinal</h4>
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span class="flex items-center"><i class="fas fa-eye mr-1"></i>1.8M views</span>
+                            <span class="flex items-center"><i class="fas fa-thumbs-up mr-1"></i>87k</span>
+                            <span class="flex items-center"><i class="fas fa-calendar mr-1"></i>1 sem</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-warning/20 text-warning text-xs rounded">Viral Score: 87%</span>
+                        </div>
+                    </div>
+                    <div class="bg-surfaceLight rounded-lg p-4 hover:bg-gray-600 transition-colors">
+                        <!-- A minimalist workspace with a laptop and plants -->
+                        <img src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=225" alt="Video thumbnail" class="w-full h-32 object-cover rounded-lg mb-3">
+                        <h4 class="font-medium text-sm mb-2 line-clamp-2">Workspace Setup que Triplicou Minha Produtividade</h4>
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span class="flex items-center"><i class="fas fa-eye mr-1"></i>1.5M views</span>
+                            <span class="flex items-center"><i class="fas fa-thumbs-up mr-1"></i>76k</span>
+                            <span class="flex items-center"><i class="fas fa-calendar mr-1"></i>2 sem</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-success/20 text-success text-xs rounded">Viral Score: 82%</span>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Analysis Summary -->
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-primary/10 border border-primary/20 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-300">Padrões de Título</span>
+                            <i class="fas fa-heading text-primary"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-primary mb-1">85%</div>
+                        <div class="text-xs text-gray-400">Usam números e listas</div>
+                    </div>
+                    <div class="bg-success/10 border border-success/20 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-300">Tom de Voz</span>
+                            <i class="fas fa-microphone text-success"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-success mb-1">Casual</div>
+                        <div class="text-xs text-gray-400">Conversacional e próximo</div>
+                    </div>
+                    <div class="bg-warning/10 border border-warning/20 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-300">Duração Média</span>
+                            <i class="fas fa-clock text-warning"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-warning mb-1">8-12min</div>
+                        <div class="text-xs text-gray-400">Ideal para engajamento</div>
+                    </div>
+                </div>
+
+                <button class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <span>Próxima Etapa: Adicionar Vídeos Virais</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AnalysisResults -->
+
+        <!-- @COMPONENT: ManualVideoInput [Step 2] -->
+        <div class="mt-8 hidden" id="manualVideoInput">
+            <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-secondary/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-video text-secondary text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold">Adicionar Vídeos Virais de Referência</h3>
+                        <p class="text-gray-400 text-sm">Adicione de 2 a 5 links de vídeos virais para análise avançada</p>
+                    </div>
+                </div>
+
+                <!-- Video Links Input -->
+                <div class="space-y-4 mb-6" id="videoLinksContainer">
+                    <!-- Dynamic video input fields will be added here -->
+                    <div class="video-input-group">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Vídeo Viral #1</label>
+                        <div class="flex space-x-2">
+                            <input type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 bg-surfaceLight border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent">
+                            <button class="px-4 py-3 bg-secondary/20 text-secondary rounded-lg hover:bg-secondary/30 transition-colors">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="video-input-group">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Vídeo Viral #2</label>
+                        <div class="flex space-x-2">
+                            <input type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 bg-surfaceLight border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent">
+                            <button class="px-4 py-3 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add More Videos Button -->
+                <button class="mb-6 px-4 py-2 bg-surfaceLight border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Adicionar Mais Vídeos (máx. 5)</span>
+                </button>
+
+                <!-- Analysis Options -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-surfaceLight rounded-lg p-4">
+                        <h4 class="font-medium mb-3 flex items-center">
+                            <i class="fas fa-brain text-primary mr-2"></i>
+                            Análise com Gemini AI
+                        </h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="rounded border-gray-600 bg-surfaceLight text-primary focus:ring-primary mr-2">
+                                <span class="text-gray-300">Detectar tom de voz</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="rounded border-gray-600 bg-surfaceLight text-primary focus:ring-primary mr-2">
+                                <span class="text-gray-300">Analisar estrutura do roteiro</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="rounded border-gray-600 bg-surfaceLight text-primary focus:ring-primary mr-2">
+                                <span class="text-gray-300">Identificar copy persuasiva</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="bg-surfaceLight rounded-lg p-4">
+                        <h4 class="font-medium mb-3 flex items-center">
+                            <i class="fas fa-chart-line text-success mr-2"></i>
+                            Métricas de Engajamento
+                        </h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="rounded border-gray-600 bg-surfaceLight text-success focus:ring-success mr-2">
+                                <span class="text-gray-300">Taxa de retenção</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="rounded border-gray-600 bg-surfaceLight text-success focus:ring-success mr-2">
+                                <span class="text-gray-300">Picos de visualização</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="rounded border-gray-600 bg-surfaceLight text-success focus:ring-success mr-2">
+                                <span class="text-gray-300">Comentários top</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="w-full bg-secondary hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-search"></i>
+                    <span>Analisar Vídeos Virais</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ManualVideoInput -->
+
+        <!-- @COMPONENT: VideoConfiguration [Step 3] -->
+        <div class="mt-8 hidden" id="videoConfiguration">
+            <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-warning/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-cog text-warning text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold">Configurar Novo Vídeo</h3>
+                        <p class="text-gray-400 text-sm">Defina a duração e estilo do seu vídeo viral</p>
+                    </div>
+                </div>
+
+                <!-- Duration Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-4">Duração do Vídeo</label>
+                    <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
+                        <button class="duration-btn p-3 bg-surfaceLight border border-gray-600 rounded-lg text-center hover:bg-primary hover:border-primary hover:text-white transition-all" data-duration="1">
+                            <div class="font-medium">1 min</div>
+                        </button>
+                        <button class="duration-btn p-3 bg-surfaceLight border border-gray-600 rounded-lg text-center hover:bg-primary hover:border-primary hover:text-white transition-all" data-duration="10">
+                            <div class="font-medium">10 min</div>
+                        </button>
+                        <button class="duration-btn p-3 bg-primary border border-primary rounded-lg text-center text-white" data-duration="20">
+                            <div class="font-medium">20 min</div>
+                        </button>
+                        <button class="duration-btn p-3 bg-surfaceLight border border-gray-600 rounded-lg text-center hover:bg-primary hover:border-primary hover:text-white transition-all" data-duration="30">
+                            <div class="font-medium">30 min</div>
+                        </button>
+                        <button class="duration-btn p-3 bg-surfaceLight border border-gray-600 rounded-lg text-center hover:bg-primary hover:border-primary hover:text-white transition-all" data-duration="70">
+                            <div class="font-medium">1h 10m</div>
+                        </button>
+                        <button class="duration-btn p-3 bg-surfaceLight border border-gray-600 rounded-lg text-center hover:bg-primary hover:border-primary hover:text-white transition-all" data-duration="80">
+                            <div class="font-medium">1h 20m</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Titles -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-4">Títulos Gerados (Baseados nos Virais)</label>
+                    <div class="space-y-3">
+                        <div class="title-option p-4 bg-surfaceLight border border-gray-600 rounded-lg cursor-pointer hover:border-primary transition-all">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-white mb-1">15 Estratégias Secretas que Triplicaram Minha Produtividade</h4>
+                                    <div class="flex items-center space-x-4 text-xs text-gray-400">
+                                        <span>📈 Score Viral: 92%</span>
+                                        <span>🎯 CTR Estimado: 8.5%</span>
+                                        <span>⚡ Padrão: Lista + Números</span>
+                                    </div>
+                                </div>
+                                <input type="radio" name="selectedTitle" class="ml-4 text-primary focus:ring-primary" checked>
+                            </div>
+                        </div>
+                        <div class="title-option p-4 bg-surfaceLight border border-gray-600 rounded-lg cursor-pointer hover:border-primary transition-all">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-white mb-1">Como Transformei Minha Vida em 30 Dias (Resultados Chocantes)</h4>
+                                    <div class="flex items-center space-x-4 text-xs text-gray-400">
+                                        <span>📈 Score Viral: 89%</span>
+                                        <span>🎯 CTR Estimado: 7.8%</span>
+                                        <span>⚡ Padrão: Transformação + Urgência</span>
+                                    </div>
+                                </div>
+                                <input type="radio" name="selectedTitle" class="ml-4 text-primary focus:ring-primary">
+                            </div>
+                        </div>
+                        <div class="title-option p-4 bg-surfaceLight border border-gray-600 rounded-lg cursor-pointer hover:border-primary transition-all">
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-white mb-1">O Método que 99% das Pessoas Não Conhece (Mas Deveria)</h4>
+                                    <div class="flex items-center space-x-4 text-xs text-gray-400">
+                                        <span>📈 Score Viral: 85%</span>
+                                        <span>🎯 CTR Estimado: 7.2%</span>
+                                        <span>⚡ Padrão: Escassez + Exclusividade</span>
+                                    </div>
+                                </div>
+                                <input type="radio" name="selectedTitle" class="ml-4 text-primary focus:ring-primary">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="w-full bg-warning hover:bg-yellow-600 text-black font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-magic"></i>
+                    <span>Gerar Roteiro e Imagens</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VideoConfiguration -->
+
+        <!-- @COMPONENT: ContentGeneration [Step 4] -->
+        <div class="mt-8 hidden" id="contentGeneration">
+            <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-success/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-success text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold">Geração de Conteúdo</h3>
+                        <p class="text-gray-400 text-sm">Criando roteiro, imagens e áudio automaticamente</p>
+                    </div>
+                </div>
+
+                <!-- Generation Progress -->
+                <div class="grid md:grid-cols-4 gap-4 mb-6">
+                    <div class="generation-step bg-success/10 border border-success rounded-lg p-4 text-center">
+                        <i class="fas fa-check-circle text-success text-2xl mb-2"></i>
+                        <div class="text-sm font-medium text-success">Roteiro</div>
+                        <div class="text-xs text-gray-400">Completo</div>
+                    </div>
+                    <div class="generation-step bg-success/10 border border-success rounded-lg p-4 text-center">
+                        <i class="fas fa-check-circle text-success text-2xl mb-2"></i>
+                        <div class="text-sm font-medium text-success">Capas</div>
+                        <div class="text-xs text-gray-400">3 opções criadas</div>
+                    </div>
+                    <div class="generation-step bg-primary/10 border border-primary rounded-lg p-4 text-center">
+                        <i class="fas fa-spinner fa-spin text-primary text-2xl mb-2"></i>
+                        <div class="text-sm font-medium text-primary">Imagens</div>
+                        <div class="text-xs text-gray-400">Gerando... 8/12</div>
+                    </div>
+                    <div class="generation-step bg-surfaceLight border border-gray-600 rounded-lg p-4 text-center">
+                        <i class="fas fa-clock text-gray-400 text-2xl mb-2"></i>
+                        <div class="text-sm font-medium text-gray-400">Áudio</div>
+                        <div class="text-xs text-gray-400">Aguardando</div>
+                    </div>
+                </div>
+
+                <!-- Script Preview -->
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-3 flex items-center">
+                        <i class="fas fa-file-alt text-primary mr-2"></i>
+                        Roteiro Gerado
+                    </h4>
+                    <div class="bg-surfaceLight rounded-lg p-4 max-h-64 overflow-y-auto">
+                        <div class="space-y-4 text-sm">
+                            <div class="script-segment border-l-4 border-primary pl-4">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium text-primary">Introdução</span>
+                                    <span class="text-xs text-gray-400">0:00 - 0:30</span>
+                                </div>
+                                <p class="text-gray-300">Você já se perguntou por que algumas pessoas conseguem triplicar sua produtividade enquanto outras lutam para terminar suas tarefas básicas? Hoje vou revelar 15 estratégias secretas que transformaram completamente minha vida profissional...</p>
+                            </div>
+                            <div class="script-segment border-l-4 border-secondary pl-4">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium text-secondary">Estratégia #1</span>
+                                    <span class="text-xs text-gray-400">0:30 - 2:00</span>
+                                </div>
+                                <p class="text-gray-300">A primeira estratégia vai contra tudo que você aprendeu sobre gestão de tempo. Ao invés de fazer mais, você vai fazer menos, mas de forma muito mais inteligente. Deixe eu explicar...</p>
+                            </div>
+                            <div class="script-segment border-l-4 border-warning pl-4">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium text-warning">Estratégia #2</span>
+                                    <span class="text-xs text-gray-400">2:00 - 3:30</span>
+                                </div>
+                                <p class="text-gray-300">Esta técnica foi descoberta por um neurocientista de Harvard e pode aumentar sua concentração em até 340%. A maioria das pessoas ignora completamente este princípio...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Images Preview -->
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-3 flex items-center">
+                        <i class="fas fa-images text-success mr-2"></i>
+                        Imagens Geradas (8/12)
+                    </h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <!-- A professional person working on a laptop with productivity charts -->
+                        <div class="relative">
+                            <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Generated scene" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute top-1 right-1 bg-black/50 text-white text-xs px-1 rounded">0:30</div>
+                        </div>
+                        <!-- Close-up of hands typing on a mechanical keyboard -->
+                        <div class="relative">
+                            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Generated scene" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute top-1 right-1 bg-black/50 text-white text-xs px-1 rounded">2:00</div>
+                        </div>
+                        <!-- A brain diagram with neural networks highlighted -->
+                        <div class="relative">
+                            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Generated scene" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute top-1 right-1 bg-black/50 text-white text-xs px-1 rounded">3:30</div>
+                        </div>
+                        <!-- A loading placeholder with spinner -->
+                        <div class="relative bg-surfaceLight rounded-lg h-24 flex items-center justify-center">
+                            <i class="fas fa-spinner fa-spin text-primary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Generation Options -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-surfaceLight rounded-lg p-4">
+                        <h4 class="font-medium mb-3 flex items-center">
+                            <i class="fas fa-microphone text-primary mr-2"></i>
+                            Configurações de Voz
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Tipo de Voz</label>
+                                <select class="w-full bg-surface border border-gray-600 rounded text-white text-sm p-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                                    <option>Masculina - Jovem (Casual)</option>
+                                    <option>Feminina - Adulta (Profissional)</option>
+                                    <option>Masculina - Adulta (Autoridade)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Velocidade</label>
+                                <input type="range" min="0.5" max="1.5" step="0.1" value="1.0" class="w-full accent-primary">
+                                <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                    <span>Lenta</span>
+                                    <span>Normal</span>
+                                    <span>Rápida</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-surfaceLight rounded-lg p-4">
+                        <h4 class="font-medium mb-3 flex items-center">
+                            <i class="fas fa-video text-secondary mr-2"></i>
+                            Opções de Exportação
+                        </h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="radio" name="exportOption" checked class="text-primary focus:ring-primary mr-2">
+                                <span class="text-sm text-gray-300">Salvar imagens separadas</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="exportOption" class="text-primary focus:ring-primary mr-2">
+                                <span class="text-sm text-gray-300">Criar vídeo com zoom-in</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="exportOption" class="text-primary focus:ring-primary mr-2">
+                                <span class="text-sm text-gray-300">Vídeo + áudio separado</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="w-full bg-success hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-play"></i>
+                    <span>Gerar Áudio e Finalizar</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ContentGeneration -->
+
+        <!-- @COMPONENT: FinalExport [Step 5] -->
+        <div class="mt-8 hidden" id="finalExport">
+            <div class="bg-surface rounded-xl p-6 border border-surfaceLight">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-success/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-download text-success text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold">Vídeo Pronto para Export</h3>
+                        <p class="text-gray-400 text-sm">Escolha como deseja salvar ou publicar seu conteúdo</p>
+                    </div>
+                </div>
+
+                <!-- Video Preview -->
+                <div class="mb-6">
+                    <div class="bg-black rounded-lg aspect-video flex items-center justify-center relative">
+                        <!-- A preview of the generated video showing multiple scenes -->
+                        <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=450" alt="Video preview" class="w-full h-full object-cover rounded-lg">
+                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <button class="w-16 h-16 bg-primary rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors">
+                                <i class="fas fa-play text-white text-xl"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-4 left-4 bg-black/70 px-2 py-1 rounded text-white text-sm">
+                            20:00 min
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Options -->
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Device Save -->
+                    <div class="bg-surfaceLight rounded-lg p-6 text-center">
+                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-mobile-alt text-primary text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold mb-2">Salvar no Dispositivo</h4>
+                        <p class="text-gray-400 text-sm mb-4">Baixe o vídeo completo em MP4 HD</p>
+                        <button class="w-full bg-primary hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            <i class="fas fa-download mr-2"></i>Baixar Vídeo
+                        </button>
+                        <div class="mt-3 text-xs text-gray-400">
+                            <div>Tamanho: ~850 MB</div>
+                            <div>Resolução: 1920x1080</div>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Upload -->
+                    <div class="bg-surfaceLight rounded-lg p-6 text-center">
+                        <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-youtube text-red-500 text-2xl"></i>
+                        </div>
+                        <h4 class="font-semibold mb-2">Publicar no YouTube</h4>
+                        <p class="text-gray-400 text-sm mb-4">Upload direto para seu canal</p>
+                        <button class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            <i class="fab fa-youtube mr-2"></i>Conectar Canal
+                        </button>
+                        <div class="mt-3 text-xs text-gray-400">
+                            <div>Título e descrição inclusos</div>
+                            <div>Tags otimizadas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YouTube Channel Setup (Hidden initially) -->
+                <div class="hidden bg-red-500/10 border border-red-500/20 rounded-lg p-4 mb-6" id="youtubeSetup">
+                    <h4 class="font-semibold mb-3 flex items-center text-red-400">
+                        <i class="fab fa-youtube mr-2"></i>
+                        Configuração do Canal
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Título do Vídeo</label>
+                            <input type="text" value="15 Estratégias Secretas que Triplicaram Minha Produtividade" class="w-full bg-surface border border-gray-600 rounded px-3 py-2 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Categoria</label>
+                            <select class="w-full bg-surface border border-gray-600 rounded px-3 py-2 text-white text-sm">
+                                <option>Educação</option>
+                                <option>Estilo de Vida</option>
+                                <option>Entretenimento</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Descrição</label>
+                        <textarea rows="3" class="w-full bg-surface border border-gray-600 rounded px-3 py-2 text-white text-sm" placeholder="Descrição gerada automaticamente com base no conteúdo..."></textarea>
+                    </div>
+                    <div class="flex justify-end mt-4">
+                        <button class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-6 rounded-lg transition-colors">
+                            Publicar Agora
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Additional Options -->
+                <div class="border-t border-surfaceLight pt-6">
+                    <h4 class="font-semibold mb-4">Opções Adicionais</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button class="p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg text-center transition-colors">
+                            <i class="fas fa-file-archive text-gray-400 mb-2 block"></i>
+                            <span class="text-sm">Baixar Assets</span>
+                        </button>
+                        <button class="p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg text-center transition-colors">
+                            <i class="fas fa-images text-gray-400 mb-2 block"></i>
+                            <span class="text-sm">Imagens Só</span>
+                        </button>
+                        <button class="p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg text-center transition-colors">
+                            <i class="fas fa-file-audio text-gray-400 mb-2 block"></i>
+                            <span class="text-sm">Áudio Só</span>
+                        </button>
+                        <button class="p-3 bg-surfaceLight hover:bg-gray-600 rounded-lg text-center transition-colors">
+                            <i class="fas fa-redo text-gray-400 mb-2 block"></i>
+                            <span class="text-sm">Refazer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: FinalExport -->
+
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: BottomNavigation [Mobile] -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-surfaceLight px-4 py-2">
+        <div class="flex justify-around">
+            <button class="flex flex-col items-center py-2 px-3 text-primary">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">Início</span>
+            </button>
+            <button class="flex flex-col items-center py-2 px-3 text-gray-400">
+                <i class="fas fa-history text-lg mb-1"></i>
+                <span class="text-xs">Histórico</span>
+            </button>
+            <button class="flex flex-col items-center py-2 px-3 text-gray-400">
+                <i class="fas fa-chart-bar text-lg mb-1"></i>
+                <span class="text-xs">Analytics</span>
+            </button>
+            <button class="flex flex-col items-center py-2 px-3 text-gray-400">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">Perfil</span>
+            </button>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: BottomNavigation -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            'use strict';
+            
+            // Mock state management for demo purposes
+            let currentStep = 1;
+            const steps = [
+                'channelInput',
+                'analysisResults', 
+                'manualVideoInput',
+                'videoConfiguration',
+                'contentGeneration',
+                'finalExport'
+            ];
+
+            // Duration button selection
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.duration-btn').forEach(b => {
+                        b.classList.remove('bg-primary', 'border-primary', 'text-white');
+                        b.classList.add('bg-surfaceLight', 'border-gray-600');
+                    });
+                    this.classList.add('bg-primary', 'border-primary', 'text-white');
+                    this.classList.remove('bg-surfaceLight', 'border-gray-600');
+                });
+            });
+
+            // Title option selection
+            document.querySelectorAll('.title-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    
+                    document.querySelectorAll('.title-option').forEach(opt => {
+                        opt.classList.remove('border-primary');
+                        opt.classList.add('border-gray-600');
+                    });
+                    this.classList.add('border-primary');
+                    this.classList.remove('border-gray-600');
+                });
+            });
+
+            // YouTube setup toggle
+            document.querySelector('button[class*="bg-red-500"]').addEventListener('click', function() {
+                const setup = document.getElementById('youtubeSetup');
+                setup.classList.toggle('hidden');
+            });
+
+            // Progress update function
+            function updateProgress(step) {
+                const progress = ((step / steps.length) * 100).toFixed(0);
+                document.querySelector('.bg-primary.h-2').style.width = progress + '%';
+                document.querySelector('.text-xs.text-gray-400.whitespace-nowrap').textContent = progress + '%';
+                
+                // Update step indicators
+                const stepLabels = document.querySelectorAll('.flex.justify-between.mt-4.text-xs span');
+                stepLabels.forEach((label, index) => {
+                    if (index < step) {
+                        label.classList.add('text-primary', 'font-medium');
+                        label.classList.remove('text-gray-500');
+                    } else if (index === step) {
+                        label.classList.add('text-primary', 'font-medium');
+                        label.classList.remove('text-gray-500');
+                    } else {
+                        label.classList.add('text-gray-500');
+                        label.classList.remove('text-primary', 'font-medium');
+                    }
+                });
+            }
+
+            // Step navigation (for demo purposes)
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('button[class*="bg-primary"], button[class*="bg-secondary"], button[class*="bg-warning"], button[class*="bg-success"]')) {
+                    if (e.target.textContent.includes('Analisar Canal')) {
+                        document.getElementById('analysisResults').classList.remove('hidden');
+                        updateProgress(2);
+                    } else if (e.target.textContent.includes('Próxima Etapa')) {
+                        document.getElementById('manualVideoInput').classList.remove('hidden');
+                        updateProgress(3);
+                    } else if (e.target.textContent.includes('Analisar Vídeos')) {
+                        document.getElementById('videoConfiguration').classList.remove('hidden');
+                        updateProgress(4);
+                    } else if (e.target.textContent.includes('Gerar Roteiro')) {
+                        document.getElementById('contentGeneration').classList.remove('hidden');
+                        updateProgress(5);
+                    } else if (e.target.textContent.includes('Gerar Áudio')) {
+                        document.getElementById('finalExport').classList.remove('hidden');
+                        updateProgress(6);
+                    }
+                }
+            });
+
+            // Initialize
+            updateProgress(1);
+        })();
+    </script>
+</body>
+</html>
